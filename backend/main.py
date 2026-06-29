@@ -10,6 +10,7 @@ from typing import Any
 import asyncpg
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -53,12 +54,12 @@ app = FastAPI(title="SQL Playground API", version="1.0.0", lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-origins = [o.strip() for o in ALLOWED_ORIGIN.split(",") if o.strip()]
+# CORS abierto para la demo local expuesta con cloudflared.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=["*"],
     allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["*"],
     allow_headers=["*"],
 )
 
@@ -169,3 +170,8 @@ async def run_explain(request: Request, payload: QueryIn):
 
     plan = "\n".join(r[0] for r in records)
     return ExplainOut(plan=plan, elapsed_ms=elapsed_ms)
+
+
+# Servir el build de Vite. Va al final, después de todas las rutas /api/*,
+# para no capturar esas rutas. html=True habilita SPA fallback a index.html.
+app.mount("/", StaticFiles(directory="../frontend/dist", html=True), name="static")

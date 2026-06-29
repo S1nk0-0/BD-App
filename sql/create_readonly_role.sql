@@ -5,10 +5,10 @@
 -- =========================================================
 
 -- 1) Crear el rol con login
-CREATE ROLE mit_readonly WITH LOGIN PASSWORD 'CAMBIA_ESTE_PASSWORD';
+CREATE ROLE mit_readonly WITH LOGIN PASSWORD 'CAMBIAR';
 
 -- 2) Permiso para conectarse a la base (ajusta el nombre si difiere)
-GRANT CONNECT ON DATABASE academico TO mit_readonly;
+GRANT CONNECT ON DATABASE proyecto_mit TO mit_readonly;
 
 -- 3) Acceso al schema public
 GRANT USAGE ON SCHEMA public TO mit_readonly;
@@ -28,7 +28,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 -- 7) Defensa en profundidad: nada de CREATE en public, nada para PUBLIC
 REVOKE CREATE ON SCHEMA public FROM mit_readonly;
 REVOKE ALL    ON SCHEMA public FROM PUBLIC;
-REVOKE ALL    ON DATABASE academico FROM PUBLIC;
+REVOKE ALL    ON DATABASE proyecto_mit FROM PUBLIC;
 
 -- 8) Verificación rápida
 -- \du mit_readonly
